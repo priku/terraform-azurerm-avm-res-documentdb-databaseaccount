@@ -401,3 +401,26 @@ run "private_endpoint_without_subresource_name_is_rejected" {
 
   expect_failures = [var.private_endpoints]
 }
+
+run "account_keys_are_not_read_when_their_output_is_off" {
+  command = apply
+  providers = {
+    azapi  = azapi.mocked
+    random = random.mocked
+    time   = time.mocked
+  }
+
+  variables {
+    account_keys_output_enabled   = false
+    avm_managed_migration_enabled = true
+  }
+
+  assert {
+    condition     = length(azapi_resource_action.secrets) == 0 && length(data.azapi_resource_action.secrets) == 0
+    error_message = "The keys and connection strings must not be read, so that they are not in the state."
+  }
+  assert {
+    condition     = nonsensitive(output.cosmosdb_keys.primary_key) == "" && nonsensitive(output.cosmosdb_sql_connection_strings.primary_sql_connection_string) == null
+    error_message = "The key and connection string outputs must be empty."
+  }
+}

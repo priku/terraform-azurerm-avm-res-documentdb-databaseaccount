@@ -150,7 +150,7 @@ locals {
   location_display_names           = { for location in data.azapi_resource_action.locations.output.locations : location.name => location.display_name }
   multiple_write_locations_enabled = var.backup.type == local.periodic_backup_policy ? var.multiple_write_locations_enabled : false
   resource_group_name              = provider::azapi::parse_resource_id("Microsoft.Resources/resourceGroups", var.parent_id).resource_group_name
-  secret_actions = {
+  secret_actions = { for name, action in {
     connection_strings = {
       action  = "listConnectionStrings"
       exports = ["connectionStrings"]
@@ -163,7 +163,7 @@ locals {
       action  = "readonlykeys"
       exports = ["primaryReadonlyMasterKey", "secondaryReadonlyMasterKey"]
     }
-  }
+  } : name => action if var.account_keys_output_enabled }
   secrets = {
     for key in keys(local.secret_actions) : key => var.avm_managed_migration_enabled ? data.azapi_resource_action.secrets[key].sensitive_output : azapi_resource_action.secrets[key].sensitive_output
   }

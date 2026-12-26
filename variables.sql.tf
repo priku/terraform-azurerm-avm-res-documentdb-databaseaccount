@@ -58,8 +58,8 @@ variable "sql_databases" {
           path = string
         })), [])
 
-        composite_indexes = optional(set(object({
-          indexes = set(object({
+        composite_indexes = optional(list(object({
+          indexes = list(object({
             path  = string
             order = string
           }))
@@ -85,7 +85,7 @@ variable "sql_databases" {
   - `containers` - (Optional)  - Defaults to `{}`. Manages SQL Containers within a Cosmos DB Account.
     - `partition_key_paths`    - (Required) - Defines the partition key for the container. Changing this forces a new resource to be created.
     - `name`                   - (Required) - Specifies the name of the Cosmos DB SQL Container. Changing this forces a new resource to be created.
-    - `partition_key_version`  - (Optional) - Defines the partition key version for the container. Changing this forces a new resource to be created.
+    - `partition_key_version`  - (Optional) - Defaults to `2`. Defines the partition key version for the container. Use `1` for a container that was created without a version, which Azure treats as version 1. Changing this forces a new resource to be created.
     - `throughput`             - (Optional) - Defaults to `null`. The throughput of SQL container (RU/s). Must be set in increments of `100`. The minimum value is `400`. This must be set upon container creation otherwise it cannot be updated without a manual terraform destroy-apply.
     - `default_ttl`            - (Optional) - Defaults to `null`. The default time to live of SQL container. If missing, items are not expired automatically. If present and the value is set to `-1`, it is equal to infinity, and items don't expire by default. If present and the value is set to some number n - items will expire n seconds after their last modified time.
     - `analytical_storage_ttl` - (Optional) - Defaults to `null`. The default time to live of Analytical Storage for this SQL container. If present and the value is set to `-1`, it is equal to infinity, and items don't expire by default. If present and the value is set to some number n - items will expire n seconds after their last modified time.
@@ -125,7 +125,7 @@ variable "sql_databases" {
         - `path` - (Required) - Path that is excluded from indexing.
 
       - `composite_indexes` - (Optional) - Defaults to `[]`. The composite indexes of the indexing policy.
-        - `indexes` - (Required) - The indexes of the composite indexes.
+        - `indexes` - (Required) - The paths of the composite index, in order. Azure only uses the index for queries that sort by the paths in the same order.
           - `path`  - (Required) - Path for which the indexing behaviour applies to.
           - `order` - (Required) - Order of the index. Possible values are `Ascending` or `Descending`.
 

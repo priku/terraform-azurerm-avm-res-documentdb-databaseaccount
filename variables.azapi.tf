@@ -49,22 +49,22 @@ variable "resource_types" {
     authorization_locks                                                            = optional(string, "Microsoft.Authorization/locks@2020-05-01")
     authorization_role_assignments                                                 = optional(string, "Microsoft.Authorization/roleAssignments@2022-04-01")
     documentdb_database_accounts                                                   = optional(string, "Microsoft.DocumentDB/databaseAccounts@2026-03-15")
-    documentdb_database_accounts_gremlin_databases                                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases@2026-03-15")
-    documentdb_database_accounts_gremlin_databases_graphs                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs@2026-03-15")
-    documentdb_database_accounts_gremlin_databases_graphs_throughput_settings      = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs/throughputSettings@2026-03-15")
-    documentdb_database_accounts_gremlin_databases_throughput_settings             = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/throughputSettings@2026-03-15")
-    documentdb_database_accounts_mongodb_databases                                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases@2026-03-15")
-    documentdb_database_accounts_mongodb_databases_collections                     = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections@2026-03-15")
-    documentdb_database_accounts_mongodb_databases_collections_throughput_settings = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/throughputSettings@2026-03-15")
-    documentdb_database_accounts_mongodb_databases_throughput_settings             = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/throughputSettings@2026-03-15")
-    documentdb_database_accounts_services                                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/services@2026-03-15")
-    documentdb_database_accounts_sql_databases                                     = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15")
-    documentdb_database_accounts_sql_databases_containers                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15")
-    documentdb_database_accounts_sql_databases_containers_stored_procedures        = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/storedProcedures@2026-03-15")
-    documentdb_database_accounts_sql_databases_containers_throughput_settings      = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/throughputSettings@2026-03-15")
-    documentdb_database_accounts_sql_databases_containers_triggers                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/triggers@2026-03-15")
-    documentdb_database_accounts_sql_databases_containers_user_defined_functions   = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/userDefinedFunctions@2026-03-15")
-    documentdb_database_accounts_sql_databases_throughput_settings                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/throughputSettings@2026-03-15")
+    documentdb_database_accounts_gremlin_databases                                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases@2026-07-15")
+    documentdb_database_accounts_gremlin_databases_graphs                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs@2026-07-15")
+    documentdb_database_accounts_gremlin_databases_graphs_throughput_settings      = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs/throughputSettings@2026-07-15")
+    documentdb_database_accounts_gremlin_databases_throughput_settings             = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/throughputSettings@2026-07-15")
+    documentdb_database_accounts_mongodb_databases                                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases@2026-07-15")
+    documentdb_database_accounts_mongodb_databases_collections                     = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections@2026-07-15")
+    documentdb_database_accounts_mongodb_databases_collections_throughput_settings = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/throughputSettings@2026-07-15")
+    documentdb_database_accounts_mongodb_databases_throughput_settings             = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/throughputSettings@2026-07-15")
+    documentdb_database_accounts_services                                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/services@2026-07-15")
+    documentdb_database_accounts_sql_databases                                     = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-07-15")
+    documentdb_database_accounts_sql_databases_containers                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15")
+    documentdb_database_accounts_sql_databases_containers_stored_procedures        = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/storedProcedures@2026-07-15")
+    documentdb_database_accounts_sql_databases_containers_throughput_settings      = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/throughputSettings@2026-07-15")
+    documentdb_database_accounts_sql_databases_containers_triggers                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/triggers@2026-07-15")
+    documentdb_database_accounts_sql_databases_containers_user_defined_functions   = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/userDefinedFunctions@2026-07-15")
+    documentdb_database_accounts_sql_databases_throughput_settings                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/throughputSettings@2026-07-15")
     insights_diagnostic_settings                                                   = optional(string, "Microsoft.Insights/diagnosticSettings@2021-05-01-preview")
     network_private_endpoints                                                      = optional(string, "Microsoft.Network/privateEndpoints@2025-01-01")
     network_private_endpoints_private_dns_zone_groups                              = optional(string, "Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2025-01-01")
@@ -75,7 +75,7 @@ AzAPI resource types and API versions, in `<provider>/<resource>@<api-version>` 
 
 - `authorization_locks` - The management locks of the account and private endpoints.
 - `authorization_role_assignments` - The role assignments of the account and private endpoints.
-- `documentdb_database_accounts` - The Cosmos DB account, and reading its keys and connection strings.
+- `documentdb_database_accounts` - The Cosmos DB account, and reading its keys and connection strings. Version `2026-07-15` returns serverless as `capacityMode` instead of the `EnableServerless` capability, and the AzAPI provider does not know that property yet, so keep `2026-03-15` for serverless accounts.
 - `documentdb_database_accounts_gremlin_databases` - Gremlin databases.
 - `documentdb_database_accounts_gremlin_databases_graphs` - Gremlin graphs.
 - `documentdb_database_accounts_gremlin_databases_graphs_throughput_settings` - Throughput changes of Gremlin graphs.

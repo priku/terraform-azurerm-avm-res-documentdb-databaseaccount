@@ -332,3 +332,73 @@ run "gremlin_resources_match_earlier_versions" {
     error_message = "A graph must be created with its throughput, and later changes sent to its throughput settings."
   }
 }
+
+# Azure uses a composite index only for queries that sort in the same order, so the order of its paths must be kept.
+run "composite_index_order_is_kept" {
+  command = plan
+  providers = {
+    azapi  = azapi.mocked
+    random = random.mocked
+    time   = time.mocked
+  }
+
+  variables {
+    sql_databases = {
+      db = {
+        name = "db"
+        containers = {
+          orders = {
+            name                = "orders"
+            partition_key_paths = ["/customerId"]
+            indexing_policy = {
+              indexing_mode  = "consistent"
+              included_paths = [{ path = "/*" }]
+              composite_indexes = [
+                { indexes = [{ path = "/status", order = "Ascending" }, { path = "/createdAt", order = "Descending" }] },
+                { indexes = [{ path = "/region", order = "Ascending" }, { path = "/name", order = "Ascending" }, { path = "/age", order = "Ascending" }] },
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+
+  assert {
+    condition = azapi_resource.sql_containers["db|orders"].body.properties.resource.indexingPolicy.compositeIndexes == [
+      [{ order = "ascending", path = "/status" }, { order = "descending", path = "/createdAt" }],
+      [{ order = "ascending", path = "/region" }, { order = "ascending", path = "/name" }, { order = "ascending", path = "/age" }],
+    ]
+    error_message = "The composite indexes must be sent in the configured order."
+  }
+}
+
+# Containers created without a partition key version use version 1, and Azure returns no version for them.
+run "partition_key_version_1_is_not_sent" {
+  command = plan
+  providers = {
+    azapi  = azapi.mocked
+    random = random.mocked
+    time   = time.mocked
+  }
+
+  variables {
+    sql_databases = {
+      db = {
+        name = "db"
+        containers = {
+          legacy = {
+            name                  = "legacy"
+            partition_key_paths   = ["/customerId"]
+            partition_key_version = 1
+          }
+        }
+      }
+    }
+  }
+
+  assert {
+    condition     = azapi_resource.sql_containers["db|legacy"].body.properties.resource.partitionKey.version == null && azapi_resource.sql_containers["db|legacy"].replace_triggers_external_values.partition_key_version == 1
+    error_message = "Version 1 must be left out of the request, and still trigger a replacement when it changes."
+  }
+}

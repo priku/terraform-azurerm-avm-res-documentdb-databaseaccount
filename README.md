@@ -89,7 +89,7 @@ The following requirements are needed by this module:
 
 - <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) (>= 1.16, < 2.0)
 
-- <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) (~> 2.12)
+- <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) (~> 2.14)
 
 - <a name="requirement_time"></a> [time](#requirement\_time) (~> 0.12)
 
@@ -172,6 +172,14 @@ Description: Defaults to `false`. Is write operations on metadata resources (dat
 Type: `bool`
 
 Default: `false`
+
+### <a name="input_account_keys_output_enabled"></a> [account\_keys\_output\_enabled](#input\_account\_keys\_output\_enabled)
+
+Description: Defaults to `true`. Whether to read the account's keys and connection strings and return them in the outputs, which also stores them in the Terraform state. Set to `false` when they are not used, for example when `local_authentication_disabled` is `true`. The outputs are then empty.
+
+Type: `bool`
+
+Default: `true`
 
 ### <a name="input_analytical_storage_config"></a> [analytical\_storage\_config](#input\_analytical\_storage\_config)
 
@@ -1006,7 +1014,7 @@ Description: AzAPI resource types and API versions, in `<provider>/<resource>@<a
 
 - `authorization_locks` - The management locks of the account and private endpoints.
 - `authorization_role_assignments` - The role assignments of the account and private endpoints.
-- `documentdb_database_accounts` - The Cosmos DB account, and reading its keys and connection strings.
+- `documentdb_database_accounts` - The Cosmos DB account, and reading its keys and connection strings. Version `2026-07-15` returns serverless as `capacityMode` instead of the `EnableServerless` capability, and the AzAPI provider does not know that property yet, so keep `2026-03-15` for serverless accounts.
 - `documentdb_database_accounts_gremlin_databases` - Gremlin databases.
 - `documentdb_database_accounts_gremlin_databases_graphs` - Gremlin graphs.
 - `documentdb_database_accounts_gremlin_databases_graphs_throughput_settings` - Throughput changes of Gremlin graphs.
@@ -1034,22 +1042,22 @@ object({
     authorization_locks                                                            = optional(string, "Microsoft.Authorization/locks@2020-05-01")
     authorization_role_assignments                                                 = optional(string, "Microsoft.Authorization/roleAssignments@2022-04-01")
     documentdb_database_accounts                                                   = optional(string, "Microsoft.DocumentDB/databaseAccounts@2026-03-15")
-    documentdb_database_accounts_gremlin_databases                                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases@2026-03-15")
-    documentdb_database_accounts_gremlin_databases_graphs                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs@2026-03-15")
-    documentdb_database_accounts_gremlin_databases_graphs_throughput_settings      = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs/throughputSettings@2026-03-15")
-    documentdb_database_accounts_gremlin_databases_throughput_settings             = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/throughputSettings@2026-03-15")
-    documentdb_database_accounts_mongodb_databases                                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases@2026-03-15")
-    documentdb_database_accounts_mongodb_databases_collections                     = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections@2026-03-15")
-    documentdb_database_accounts_mongodb_databases_collections_throughput_settings = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/throughputSettings@2026-03-15")
-    documentdb_database_accounts_mongodb_databases_throughput_settings             = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/throughputSettings@2026-03-15")
-    documentdb_database_accounts_services                                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/services@2026-03-15")
-    documentdb_database_accounts_sql_databases                                     = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-03-15")
-    documentdb_database_accounts_sql_databases_containers                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-03-15")
-    documentdb_database_accounts_sql_databases_containers_stored_procedures        = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/storedProcedures@2026-03-15")
-    documentdb_database_accounts_sql_databases_containers_throughput_settings      = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/throughputSettings@2026-03-15")
-    documentdb_database_accounts_sql_databases_containers_triggers                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/triggers@2026-03-15")
-    documentdb_database_accounts_sql_databases_containers_user_defined_functions   = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/userDefinedFunctions@2026-03-15")
-    documentdb_database_accounts_sql_databases_throughput_settings                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/throughputSettings@2026-03-15")
+    documentdb_database_accounts_gremlin_databases                                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases@2026-07-15")
+    documentdb_database_accounts_gremlin_databases_graphs                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs@2026-07-15")
+    documentdb_database_accounts_gremlin_databases_graphs_throughput_settings      = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/graphs/throughputSettings@2026-07-15")
+    documentdb_database_accounts_gremlin_databases_throughput_settings             = optional(string, "Microsoft.DocumentDB/databaseAccounts/gremlinDatabases/throughputSettings@2026-07-15")
+    documentdb_database_accounts_mongodb_databases                                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases@2026-07-15")
+    documentdb_database_accounts_mongodb_databases_collections                     = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections@2026-07-15")
+    documentdb_database_accounts_mongodb_databases_collections_throughput_settings = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/throughputSettings@2026-07-15")
+    documentdb_database_accounts_mongodb_databases_throughput_settings             = optional(string, "Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/throughputSettings@2026-07-15")
+    documentdb_database_accounts_services                                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/services@2026-07-15")
+    documentdb_database_accounts_sql_databases                                     = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2026-07-15")
+    documentdb_database_accounts_sql_databases_containers                          = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2026-07-15")
+    documentdb_database_accounts_sql_databases_containers_stored_procedures        = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/storedProcedures@2026-07-15")
+    documentdb_database_accounts_sql_databases_containers_throughput_settings      = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/throughputSettings@2026-07-15")
+    documentdb_database_accounts_sql_databases_containers_triggers                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/triggers@2026-07-15")
+    documentdb_database_accounts_sql_databases_containers_user_defined_functions   = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/userDefinedFunctions@2026-07-15")
+    documentdb_database_accounts_sql_databases_throughput_settings                 = optional(string, "Microsoft.DocumentDB/databaseAccounts/sqlDatabases/throughputSettings@2026-07-15")
     insights_diagnostic_settings                                                   = optional(string, "Microsoft.Insights/diagnosticSettings@2021-05-01-preview")
     network_private_endpoints                                                      = optional(string, "Microsoft.Network/privateEndpoints@2025-01-01")
     network_private_endpoints_private_dns_zone_groups                              = optional(string, "Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2025-01-01")
@@ -1139,7 +1147,7 @@ Description:   Defaults to `{}`. Manages SQL Databases within a Cosmos DB Accoun
   - `containers` - (Optional)  - Defaults to `{}`. Manages SQL Containers within a Cosmos DB Account.
     - `partition_key_paths`    - (Required) - Defines the partition key for the container. Changing this forces a new resource to be created.
     - `name`                   - (Required) - Specifies the name of the Cosmos DB SQL Container. Changing this forces a new resource to be created.
-    - `partition_key_version`  - (Optional) - Defines the partition key version for the container. Changing this forces a new resource to be created.
+    - `partition_key_version`  - (Optional) - Defaults to `2`. Defines the partition key version for the container. Use `1` for a container that was created without a version, which Azure treats as version 1. Changing this forces a new resource to be created.
     - `throughput`             - (Optional) - Defaults to `null`. The throughput of SQL container (RU/s). Must be set in increments of `100`. The minimum value is `400`. This must be set upon container creation otherwise it cannot be updated without a manual terraform destroy-apply.
     - `default_ttl`            - (Optional) - Defaults to `null`. The default time to live of SQL container. If missing, items are not expired automatically. If present and the value is set to `-1`, it is equal to infinity, and items don't expire by default. If present and the value is set to some number n - items will expire n seconds after their last modified time.
     - `analytical_storage_ttl` - (Optional) - Defaults to `null`. The default time to live of Analytical Storage for this SQL container. If present and the value is set to `-1`, it is equal to infinity, and items don't expire by default. If present and the value is set to some number n - items will expire n seconds after their last modified time.
@@ -1179,7 +1187,7 @@ Description:   Defaults to `{}`. Manages SQL Databases within a Cosmos DB Accoun
         - `path` - (Required) - Path that is excluded from indexing.
 
       - `composite_indexes` - (Optional) - Defaults to `[]`. The composite indexes of the indexing policy.
-        - `indexes` - (Required) - The indexes of the composite indexes.
+        - `indexes` - (Required) - The paths of the composite index, in order. Azure only uses the index for queries that sort by the paths in the same order.
           - `path`  - (Required) - Path for which the indexing behaviour applies to.
           - `order` - (Required) - Order of the index. Possible values are `Ascending` or `Descending`.
 
@@ -1346,8 +1354,8 @@ map(object({
           path = string
         })), [])
 
-        composite_indexes = optional(set(object({
-          indexes = set(object({
+        composite_indexes = optional(list(object({
+          indexes = list(object({
             path  = string
             order = string
           }))

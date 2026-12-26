@@ -108,9 +108,10 @@ locals {
         ]
       }
       partitionKey = {
-        kind    = "Hash"
-        paths   = container.container_params.partition_key_paths
-        version = container.container_params.partition_key_version
+        kind  = "Hash"
+        paths = container.container_params.partition_key_paths
+        # Azure uses version 1 when none is sent, and returns no version for containers created that way.
+        version = container.container_params.partition_key_version == 1 ? null : container.container_params.partition_key_version
       }
       uniqueKeyPolicy = length(container.container_params.unique_keys) == 0 ? null : {
         uniqueKeys = [for unique_key in container.container_params.unique_keys : { paths = tolist(unique_key.paths) }]

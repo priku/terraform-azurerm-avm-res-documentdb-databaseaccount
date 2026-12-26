@@ -4,6 +4,13 @@ variable "access_key_metadata_writes_enabled" {
   description = "Defaults to `false`. Is write operations on metadata resources (databases, containers, throughput) via account keys enabled?"
 }
 
+variable "account_keys_output_enabled" {
+  type        = bool
+  default     = true
+  description = "Defaults to `true`. Whether to read the account's keys and connection strings and return them in the outputs, which also stores them in the Terraform state. Set to `false` when they are not used, for example when `local_authentication_disabled` is `true`. The outputs are then empty."
+  nullable    = false
+}
+
 variable "analytical_storage_config" {
   type = object({
     schema_type = string
