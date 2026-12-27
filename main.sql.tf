@@ -58,9 +58,10 @@ resource "azapi_resource" "sql_containers" {
       resource = local.sql_container_resources[each.key]
     }
   }
-  ignore_body_changes  = length(var.ignore_body_changes.documentdb_database_accounts_sql_databases_containers) > 0 ? var.ignore_body_changes.documentdb_database_accounts_sql_databases_containers : null
-  ignore_casing        = true
-  ignore_null_property = true
+  ignore_body_changes = length(var.ignore_body_changes.documentdb_database_accounts_sql_databases_containers) > 0 ? var.ignore_body_changes.documentdb_database_accounts_sql_databases_containers : null
+  ignore_casing       = true
+  # With `true`, AzAPI plans no change when a setting is only removed, and the old value stays in Azure.
+  ignore_null_property = false
   list_unique_id_property = {
     "properties.resource.indexingPolicy.excludedPaths"  = "path"
     "properties.resource.indexingPolicy.includedPaths"  = "path"

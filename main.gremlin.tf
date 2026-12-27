@@ -53,9 +53,10 @@ resource "azapi_resource" "gremlin_graphs" {
       resource = local.gremlin_graph_resources[each.key]
     }
   }
-  ignore_body_changes  = length(var.ignore_body_changes.documentdb_database_accounts_gremlin_databases_graphs) > 0 ? var.ignore_body_changes.documentdb_database_accounts_gremlin_databases_graphs : null
-  ignore_casing        = true
-  ignore_null_property = true
+  ignore_body_changes = length(var.ignore_body_changes.documentdb_database_accounts_gremlin_databases_graphs) > 0 ? var.ignore_body_changes.documentdb_database_accounts_gremlin_databases_graphs : null
+  ignore_casing       = true
+  # With `true`, AzAPI plans no change when a setting is only removed, and the old value stays in Azure.
+  ignore_null_property = false
   # The AzureRM provider sent the included and excluded paths in the order of its hash sets, and Azure kept that
   # order. The paths are matched by value, so a different order is not a change.
   list_unique_id_property = {

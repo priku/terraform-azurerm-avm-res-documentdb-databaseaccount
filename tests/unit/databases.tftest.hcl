@@ -398,7 +398,78 @@ run "partition_key_version_1_is_not_sent" {
   }
 
   assert {
-    condition     = azapi_resource.sql_containers["db|legacy"].body.properties.resource.partitionKey.version == null && azapi_resource.sql_containers["db|legacy"].replace_triggers_external_values.partition_key_version == 1
+    condition     = !contains(keys(azapi_resource.sql_containers["db|legacy"].body.properties.resource.partitionKey), "version") && azapi_resource.sql_containers["db|legacy"].replace_triggers_external_values.partition_key_version == 1
     error_message = "Version 1 must be left out of the request, and still trigger a replacement when it changes."
+  }
+}
+
+# With `ignore_null_property`, AzAPI plans no change when a setting is only removed, and the old value stays in Azure.
+# A removed time to live would then keep deleting documents.
+run "removed_container_settings_reach_azure" {
+  command = plan
+  providers = {
+    azapi  = azapi.mocked
+    random = random.mocked
+    time   = time.mocked
+  }
+
+  variables {
+    sql_databases = {
+      db = {
+        name = "db"
+        containers = {
+          indexed = {
+            name                = "indexed"
+            partition_key_paths = ["/customerId"]
+            indexing_policy     = { indexing_mode = "consistent", included_paths = [{ path = "/*" }] }
+          }
+          plain = {
+            name                = "plain"
+            partition_key_paths = ["/customerId"]
+          }
+        }
+      }
+    }
+    gremlin_databases = {
+      db = {
+        name = "db"
+        graphs = {
+          people = {
+            name               = "people"
+            partition_key_path = "/country"
+          }
+        }
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      for container in [azapi_resource.sql_containers["db|indexed"], azapi_resource.sql_containers["db|plain"], azapi_resource.gremlin_graphs["db|people"]] :
+      !container.ignore_null_property && alltrue([
+        for name in ["analyticalStorageTtl", "defaultTtl"] : contains(keys(container.body.properties.resource), name) && container.body.properties.resource[name] == null
+      ])
+    ])
+    error_message = "An unset time to live must be sent as null and compared with Azure."
+  }
+  assert {
+    condition = (
+      contains(keys(azapi_resource.sql_containers["db|indexed"].body.properties.resource.indexingPolicy), "spatialIndexes") &&
+      azapi_resource.sql_containers["db|indexed"].body.properties.resource.indexingPolicy.excludedPaths == [{ path = "/\"_etag\"/?" }]
+    )
+    error_message = "Unset spatial indexes and excluded paths must be compared with Azure."
+  }
+  # Azure chooses these when they are not set, so a null would differ from Azure in every plan.
+  assert {
+    condition = (
+      !contains(keys(azapi_resource.sql_containers["db|plain"].body.properties.resource), "indexingPolicy") &&
+      !contains(keys(azapi_resource.gremlin_graphs["db|people"].body.properties.resource), "indexingPolicy") &&
+      !contains(keys(azapi_resource.gremlin_graphs["db|people"].body.properties.resource.partitionKey), "version")
+    )
+    error_message = "Settings that Azure chooses must be left out when they are not set."
+  }
+  assert {
+    condition     = try(length(azapi_resource.this.body.properties.cors), -1) == 0
+    error_message = "An unset CORS rule must be sent as an empty list, so that a removed rule is removed from Azure."
   }
 }
