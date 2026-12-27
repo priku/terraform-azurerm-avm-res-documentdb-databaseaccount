@@ -69,8 +69,7 @@ locals {
       maxIntervalInSeconds    = var.consistency_policy.consistency_level == local.bounded_staleness_consistency ? var.consistency_policy.max_interval_in_seconds : 5
       maxStalenessPrefix      = var.consistency_policy.consistency_level == local.bounded_staleness_consistency ? var.consistency_policy.max_staleness_prefix : 100
     }
-    # An empty list, because AzAPI would not plan the removal of a rule from a null.
-    cors = var.cors_rule == null ? [] : [
+    cors = var.cors_rule == null ? null : [
       {
         allowedHeaders  = join(",", var.cors_rule.allowed_headers)
         allowedMethods  = join(",", var.cors_rule.allowed_methods)
